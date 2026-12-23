@@ -24,7 +24,7 @@ LEAGUES = {
     "eng.1": "Valioliiga", "ger.1": "Bundesliga", "uefa.champions": "Mestarien liiga",
     "uefa.europa": "Eurooppa-liiga", "uefa.europa.conf": "Konferenssiliiga", "fin.1": "Veikkausliiga",
     "esp.1": "La Liga", "ita.1": "Serie A", "fra.1": "Ligue 1", "eng.2": "Championship",
-    "swe.1": "Allsvenskan",
+    "swe.1": "Allsvenskan", "ita.2": "Serie B", "ger.2": "2. Bundesliga", "fra.2": "Ligue 2", "esp.2": "La Liga 2",
 }
 # Maajoukkuekilpailut (ESPN). Avain -> (slug, nimi)
 NAT = {

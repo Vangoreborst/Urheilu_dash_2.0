@@ -210,7 +210,7 @@ def annotate_public_participants(events):
                         hint(first['fin_athletes'],'FIS: ensimmäisen kierroksen lähtölista; vain jatkoon päässeet voivat osallistua toiselle kierrokselle.',first.get('fin_url',ALPINE))
                     else:hint(select_names(e,ALPINE_TECH),'Ski Sport Finland: maailmancupin A/B-ryhmän tekniikkalajien ehdokkaita 2026–27, ei lähtölista.',ALPINE)
 
-def enrich(sources,previous):
+def enrich(sources,previous,old_rosters=None):
     # Previous final details survive transient failures; refresh once fetched after completion.
     prev={e.get('uid'):e for s in previous.values() for e in s.get('events',[]) if e.get('uid')}
     all_events=[e for s in sources.values() for e in s.get('events',[])]
@@ -258,19 +258,54 @@ def enrich(sources,previous):
         try:ibu_start(e)
         except Exception as exc:print('IBU start list',e.get('id'),str(exc)[:100],flush=True)
     with ThreadPoolExecutor(max_workers=5) as ex:list(ex.map(start_list,near))
-    # National squad/club roster is not a match lineup. Limit club lookups to near-term fixtures.
-    soccer=[e for e in all_events if e.get('kind')=='football' and e.get('state')=='pre' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat()]
-    pairs=list(dict.fromkeys((e['slug'],str(t['id'])) for e in sorted(soccer,key=lambda e:e['start']) if e.get('slug') in p.LEAGUES for t in e.get('teams',[]) if t.get('id')))[:64]
-    def soccer_roster(pair):
-        slug,tid=pair
+    # Refresh a rotating set of club rosters and retain only timestamped successful lookups.
+    # ESPN soccer team identifiers are shared across competitions.
+    soccer=[e for e in all_events if e.get('kind')=='football' and e.get('slug') in p.LEAGUES]
+    candidates={}
+    new_slugs={'ita.2','ger.2','fra.2','esp.2'}
+    for e in sorted(soccer,key=lambda e:e['start']):
+        for t in e.get('teams',[]):
+            if not t.get('id'):continue
+            tid=str(t['id']); c=candidates.setdefault(tid,{'slug':e['slug'],'name':t['name'],'logo':t.get('logo',''),'leagues':[]})
+            if e['slug'] not in c['leagues']:c['leagues'].append(e['slug'])
+            if e['slug'] in new_slugs:c['slug']=e['slug']
+    roster_cache={k:v for k,v in (old_rosters or {}).items() if k in candidates and isinstance(v,dict)}
+    def fresh(v,hours):
+        try:return (now-datetime.fromisoformat(v['updated'])).total_seconds()<hours*3600
+        except (KeyError,ValueError,TypeError):return False
+    due=[k for k in candidates if not fresh(roster_cache.get(k,{}),36)]
+    due.sort(key=lambda k:(bool(roster_cache.get(k)),0 if candidates[k]['slug'] in new_slugs else 1,roster_cache.get(k,{}).get('updated','')))
+    def soccer_roster(tid):
+        slug=candidates[tid]['slug']
         try:
             j=p.get_json(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{tid}/roster',21600)
-            return pair,sorted({a['displayName'] for a in j.get('athletes',[]) if a.get('displayName') and p.is_fin(p.country(a))})
-        except Exception as exc:print('ESPN club roster',pair,str(exc)[:100],flush=True);return pair,[]
-    with ThreadPoolExecutor(max_workers=6) as ex:clubs=dict(ex.map(soccer_roster,pairs))
+            aa=j.get('athletes',[])
+            if not isinstance(aa,list) or not aa or not any(p.country(x) for x in aa):raise ValueError('Pelaajalista tai maatiedot puuttuvat')
+            names=sorted({x['displayName'] for x in aa if x.get('displayName') and p.is_fin(p.country(x))})
+            return tid,{'names':names,'updated':now.isoformat(),'slug':slug}
+        except Exception as exc:print('ESPN club roster',tid, str(exc)[:100],flush=True);return tid,None
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        for tid,v in ex.map(soccer_roster,due[:120]):
+            if v is not None:roster_cache[tid]=v
+    directory=[]
+    for tid,c in candidates.items():
+        v=roster_cache.get(tid,{})
+        if v.get('names') and fresh(v,168):
+            directory.append(dict(sport='football',name=c['name'],logo=c['logo'],leagues=[p.LEAGUES[k] for k in c['leagues']],names=v['names'],updated=v['updated'],url=f"https://site.api.espn.com/apis/site/v2/sports/soccer/{v['slug']}/teams/{tid}/roster"))
     for e in soccer:
-        names=sorted({n for t in e.get('teams',[]) for n in clubs.get((e.get('slug'),str(t.get('id'))),[])})
-        if names:e.update(possible_fins=names,possible_note='ESPN: joukkueen pelaajalista, ei vahvistettu ottelukokoonpano.')
+        if e.get('state')!='pre':continue
+        groups=[]
+        for t in e.get('teams',[]):
+            v=roster_cache.get(str(t.get('id')),{})
+            if v.get('names') and fresh(v,168):groups.append({'team':t['name'],'names':v['names']})
+        if groups:
+            e.update(possible_fins=sorted({n for g in groups for n in g['names']}),fin_clubs=groups,possible_note='ESPN: joukkueen pelaajalista (ei vahvistettu ottelukokoonpano).')
+    for ab,rr in rosters.items():
+        names=sorted({nhl_name(x) for x in rr.values() if x.get('birthCountry')=='FIN' and nhl_name(x)})
+        if not names:continue
+        t=next((x for e in upcoming for x in e.get('teams',[]) if x.get('abbr')==ab),{'name':ab})
+        directory.append(dict(sport='nhl',name=t['name'],logo=t.get('logo',''),leagues=['NHL'],names=names,updated=now.isoformat(),url=f'https://api-web.nhle.com/v1/roster/{ab}/{season}'))
+    print('Joukkuehakemisto:',len(directory),'suomalaisjoukkuetta;',sum(fresh(v,168) for v in roster_cache.values()),'/',len(candidates),'seurajoukkuelistaa',flush=True)
     # Season driver listings are hints only, never inferred race starters.
     future_f1=[e for e in all_events if e.get('sport')=='f1' and e['start'][:10]>=today.isoformat()]
     for y in {e['start'][:4] for e in future_f1}:
@@ -295,6 +330,8 @@ def enrich(sources,previous):
     annotate_public_participants(all_events)
     print('Detailed results fetched:',count,'/',len(done)+len(nhls),flush=True)
     print('Suomi: lähtölistat',sum(bool(e.get('fin_athletes')) for e in all_events),'joukkuevalinnat',sum(bool(e.get('fin_squad')) for e in all_events),'mahdolliset',sum(bool(e.get('possible_fins')) for e in all_events),flush=True)
+
+    return directory,roster_cache,len(candidates)
 
 def main():
     old=read(OUT,{}); previous=old.get('sources',{})
@@ -329,8 +366,8 @@ def main():
         return False
     editorial=[e for e in editorial if not has_auto(e) and (e.get('end') or e['start'])[:10]>=d0.isoformat()]
     sources['Julkaistut kausikalenterit']={'updated':'2026-12-23T12:00:00Z','status':'ok','events':editorial}
-    enrich(sources,previous)
-    doc={'generated':now.isoformat(),'sources':sources}
+    directory,roster_cache,total=enrich(sources,previous,old.get('club_rosters',{}))
+    doc={'generated':now.isoformat(),'sources':sources,'finn_teams':directory,'club_rosters':roster_cache,'club_total':total}
     OUT.parent.mkdir(exist_ok=True)
     tmp=OUT.with_suffix('.tmp');tmp.write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')),encoding='utf-8');tmp.replace(OUT)
 if __name__=='__main__':main()
