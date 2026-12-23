@@ -1,0 +1,78 @@
+name: Urheilu 2.0
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */2 * * *'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: urheilu-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pura ZIP ensimmäisellä kerralla
+        run: |
+          if [ ! -f scripts/update.py ]; then
+            ZIP=$(find . -maxdepth 1 -iname '*.zip' -type f -print -quit)
+            test -n "$ZIP"
+            unzip -o "$ZIP" -x '.github/*'
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A -- . ':!.github'
+            git commit -m "Asenna Urheilu 2.0"
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/events.json
+          key: events-${{ github.run_id }}
+          restore-keys: events-
+
+      - name: Päivitä urheilutiedot
+        run: python scripts/update.py
+
+      - uses: actions/cache/save@v4
+        with:
+          path: data/events.json
+          key: events-${{ github.run_id }}
+
+      - uses: actions/configure-pages@v5
+
+      - name: Valmistele sivusto
+        run: |
+          mkdir -p _site/data
+          cp index.html app.js config.js style.css manifest.webmanifest sw.js _site/
+          cp -r assets _site/
+          cp data/events.json data/omat_tapahtumat.json _site/data/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Julkaise sovellus
+        id: deployment
+        uses: actions/deploy-pages@v4
