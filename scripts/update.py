@@ -145,6 +145,71 @@ def nhl_result(e,rosters):
     except Exception as exc:print('NHL boxscore',e['id'],str(exc)[:100],flush=True)
     return dict(type='goals',source='NHL Web API',rows=goals,fin_players=stats,fin_note='NHL: Suomessa syntyneet pelaajat (syntymämaa, ei kansalaisuus).',complete=bool(goals) or e.get('score')=='0–0',roster_complete=all(rosters.get(t.get('abbrev')) for t in (landing.get('awayTeam',{}),landing.get('homeTeam',{}))),final=landing.get('gameState') in ('OFF','FINAL'))
 
+
+# Dated public federation/team announcements (not an automatic FIS start-list API).
+HIIHTO='https://hiihtoliitto.fi/suomen-joukkueet-tour-de-skille-ja-keski-euroopan-makiviikolle-nimetty-naisten-makihypyssa-historiallinen-ensimmainen-makiviikko/'
+HIIHTO_SEASON='https://hiihtoliitto.fi/maastohiihdon-makihypyn-ja-yhdistetyn-a-maajoukkueet-nimetty-kaudelle-2026-2027/'
+ALPINE='https://skisport.fi/uutiset/alppimaajoukkueet-kaudelle-2026-2027-on-nimetty/'
+POKLJUKA='https://www.biathlon.fi/2026/12/18/joukkuevalinnat-maailmancupiin-pokljukaan/'
+F1_SIGN='https://www.formula1.com/en/latest/article/cadillac-confirm-bottas-will-remain-with-the-team-in-2027.2FzTQfliXlMixOPFUMpPB4'
+F2_SIGN='https://www.fiaformula2.com/en/latest/article/tuukka-taponen-steps-up-with-art-grand-prix-for-the-2027-season.hHDxuXhraxxhqj9KH2fpl'
+WRC_SIGN='https://www.wrc.com/en/news/taenak-and-rovanperae-return-as-toyota-revives-celica-for-2027'
+TOUR={'w':['Jasmi Joensuu','Johanna Matintalo','Hilla Niemelä','Vilma Nissinen','Tiia Olkkonen','Vilma Ryytty'],'m':['Ville Ahonen','Niko Anttola','Ristomatti Hakola','Petteri Koivisto','Emil Liekari','Remi Lindholm','Alexander Ståhlberg']}
+JUMP={'w':['Sofia Mattila','Jenny Rautionaho'],'m':['Antti Aalto','Kasperi Valto']}
+POK={'w':['Erika Jänkä','Noora Kaisa Keränen','Venla Lehtonen','Sonja Leinamo','Suvi Minkkinen'],'m':['Tuomas Harjula','Arttu Heikkinen','Olli Hiidensalo','Otto Invenius','Tero Seppälä']}
+COMBINED={'w':['Heta Hirvonen','Anna Kerko','Minja Korhonen'],'m':['Herman Happonen','Ilkka Herola','Eero Hirvonen','Wille Karhumaa','Otto Niittykoski']}
+JUMP_SEASON={'w':['Sofia Mattila','Jenny Rautionaho','Oosa Thure','Julia Äikiä'],'m':['Antti Aalto','Niko Kytösaho','Jarkko Määttä','Eetu Nousiainen','Vilho Palosaari','Kasperi Valto']}
+ALPINE_TECH={'w':['Rosa Pohjolainen','Erika Pykäläinen'],'m':['Eduard Hallberg','Jesper Pohjolainen','Jaakko Tapanainen']}
+def sex(e):
+    t=e.get('title','').lower()
+    if '[w]' in t or re.search(r"\bwomen(?:'s)?\b|\bnaiset\b",t):return 'w'
+    if '[m]' in t or re.search(r"\bmen(?:'s)?\b|\bmiehet\b",t):return 'm'
+    return 'mixed'
+def select_names(e,roster):
+    g=sex(e)
+    return list(roster.get(g,[])) if g in ('w','m') else list(roster.get('w',[]))+list(roster.get('m',[]))
+def annotate_public_participants(events):
+    # A second slalom run is a cut from the first; first-run starters are only candidates.
+    first_run={(e['start'][:10],e.get('venue',''),e.get('title','').lower().replace('1st run','2nd run')):e for e in events if '1st run' in e.get('title','').lower() and e.get('fin_athletes')}
+    for e in events:
+        d=e['start'][:10]; title=e.get('title','').lower()
+        t=' '.join(str(e.get(k,'')) for k in ('title','sub','venue','source_key','src')).lower()
+        if d<today.isoformat() or e.get('state')=='post' or e.get('fin_list_complete') or e.get('fin_athletes'):continue
+        def squad(roster,note,url):
+            ns=select_names(e,roster)
+            if ns:e.update(fin_squad=ns,fin_squad_note=note,fin_squad_url=url)
+        def hint(names,note,url):
+            if names and not e.get('fin_squad') and not e.get('possible_fins'):
+                e.update(possible_fins=names,possible_note=note,possible_url=url)
+        if e.get('sport')=='f1' and d[:4]=='2027':
+            hint(['Valtteri Bottas'],'F1: Cadillac vahvisti kausipaikan 18.11.2026. Yksittäistä lähtöä ei ole vahvistettu.',F1_SIGN)
+        elif e.get('sport')=='f23' and d[:4]=='2027' and re.search(r'\bf2\b|formula 2',t):
+            hint(['Tuukka Taponen'],'F2: ART Grand Prix on vahvistanut kausipaikan 2027, ei kilpailukohtaista lähtöä.',F2_SIGN)
+        elif e.get('sport')=='rally' and d[:4]=='2027' and re.search(r'\bwrc\b',t) and not re.search(r'\berc\b',t):
+            hint(['Sami Pajari','Kalle Rovanperä'],'WRC: Toyotan kausikuljettajat 2027. Rovanperällä osa-aikainen ohjelma; tarkka kilpailukohtainen kokoonpano ei tiedossa.',WRC_SIGN)
+        elif e.get('sport')=='winter':
+            # Named event selections take precedence. Stage-specific starting list may differ.
+            if 'tour de ski' in t and '2027-01-01'<=d<='2027-01-10' and 'maastohiihto' in t:
+                squad(TOUR,'Hiihtoliitto 22.12.2026: Tour de Skille valittu joukkue, etappikohtainen lähtölista voi muuttua.',HIIHTO)
+            elif 'four hills' in t and '2026-12-27'<=d<='2027-01-06' and 'mäkihyppy' in t:
+                squad(JUMP,'Hiihtoliitto 22.12.2026: mäkiviikolle valittu joukkue, karsinta ja kilpailukohtainen lähtö vahvistamatta.',HIIHTO)
+            elif e.get('kind')=='ibu' and 'pokljuka' in t and '2027-01-02'<=d<='2027-01-03':
+                squad(POK,'Ampumahiihtoliitto 18.12.2026: Pokljukan joukkuevalinta, ei kilpailun tai viestin lopullinen kokoonpano.',POKLJUKA)
+            elif '2026-12-23'<=d<='2027-03-31':
+                if 'maastohiihto' in t:
+                    hint(select_names(e,TOUR),'Viimeisin julkaistu joukkue (Tour de Ski, 22.12.2026), ei tämän kilpailun valinta.',HIIHTO)
+                elif 'mäkihyppy' in t:
+                    hint(select_names(e,JUMP_SEASON),'Hiihtoliitto: A-maajoukkue 2026–27 (4.5.2026), ei tämän kilpailun valinta.',HIIHTO_SEASON)
+                elif 'yhdistetty' in t:
+                    hint(select_names(e,COMBINED),'Hiihtoliitto: A-maajoukkue 2026–27 (4.5.2026), ei tämän kilpailun valinta.',HIIHTO_SEASON)
+                elif e.get('kind')=='ibu':
+                    hint(select_names(e,POK),'Viimeisin julkaistu joukkue (Pokljuka 18.12.2026), ei tämän kilpailun valinta.',POKLJUKA)
+                elif 'alppihiihto' in t and 'slalom' in title:
+                    first=first_run.get((d,e.get('venue',''),title))
+                    if first and '2nd run' in title:
+                        hint(first['fin_athletes'],'FIS: ensimmäisen kierroksen lähtölista; vain jatkoon päässeet voivat osallistua toiselle kierrokselle.',first.get('fin_url',ALPINE))
+                    else:hint(select_names(e,ALPINE_TECH),'Ski Sport Finland: maailmancupin A/B-ryhmän tekniikkalajien ehdokkaita 2026–27, ei lähtölista.',ALPINE)
+
 def enrich(sources,previous):
     # Previous final details survive transient failures; refresh once fetched after completion.
     prev={e.get('uid'):e for s in previous.values() for e in s.get('events',[]) if e.get('uid')}
@@ -172,7 +237,7 @@ def enrich(sources,previous):
         elif kind=='ibu' and start>=d0.isoformat():done.append(e)
         elif kind=='f1' and start>=oldf1 and e.get('session') in ('race','q','sprint'):done.append(e)
     # One roster lookup per relevant team, rather than one per scorer. Cache it in process.
-    upcoming=[e for e in all_events if e.get('kind')=='nhl' and e.get('state')=='pre' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat()]
+    upcoming=[e for e in all_events if e.get('kind')=='nhl' and e.get('state')=='pre' and e['start'][:10]>=today.isoformat()]
     teams={t.get('abbr') for e in nhls+upcoming for t in e.get('teams',[]) if t.get('abbr')}
     season=str(today.year-(today.month<7))+str(today.year+1-(today.month<7))
     def roster(ab):
@@ -182,7 +247,11 @@ def enrich(sources,previous):
         except Exception as exc:print('NHL roster',ab,str(exc)[:100],flush=True);return ab,{}
     with ThreadPoolExecutor(max_workers=8) as ex:rosters=dict(ex.map(roster,sorted(teams)))
     for e in upcoming:
-        e['possible_fins']=sorted({nhl_name(x) for t in e.get('teams',[]) for x in rosters.get(t.get('abbr'),{}).values() if x.get('birthCountry')=='FIN' and nhl_name(x)})
+        complete=all(rosters.get(t.get('abbr')) for t in e.get('teams',[])) and len(e.get('teams',[]))==2
+        names=sorted({nhl_name(x) for t in e.get('teams',[]) for x in rosters.get(t.get('abbr'),{}).values() if x.get('birthCountry')=='FIN' and nhl_name(x)})
+        if names or complete:e.update(possible_fins=names,possible_note='NHL: kauden joukkueiden listoilla olevat Suomessa syntyneet, ei vahvistettu ottelukokoonpano.',possible_url='https://www.nhl.com/players/')
+        elif prev.get(e.get('uid'),{}).get('possible_fins'):
+            e.update(possible_fins=prev[e['uid']]['possible_fins'],possible_note='NHL: edellisen haun pelaajalista, ajantasaisuus tarkistamatta.',possible_url='https://www.nhl.com/players/')
     # Upcoming IBU start lists are only requested close to competition, when published.
     near=[e for e in all_events if e.get('kind')=='ibu' and e.get('state')!='post' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat() and e['start'][:10]>=today.isoformat()]
     def start_list(e):
@@ -190,8 +259,8 @@ def enrich(sources,previous):
         except Exception as exc:print('IBU start list',e.get('id'),str(exc)[:100],flush=True)
     with ThreadPoolExecutor(max_workers=5) as ex:list(ex.map(start_list,near))
     # National squad/club roster is not a match lineup. Limit club lookups to near-term fixtures.
-    soccer=[e for e in all_events if e.get('kind')=='football' and e.get('state')=='pre' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=2)).isoformat()]
-    pairs=sorted({(e['slug'],str(t['id'])) for e in soccer if e.get('slug') in p.LEAGUES for t in e.get('teams',[]) if t.get('id')})[:48]
+    soccer=[e for e in all_events if e.get('kind')=='football' and e.get('state')=='pre' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat()]
+    pairs=list(dict.fromkeys((e['slug'],str(t['id'])) for e in sorted(soccer,key=lambda e:e['start']) if e.get('slug') in p.LEAGUES for t in e.get('teams',[]) if t.get('id')))[:64]
     def soccer_roster(pair):
         slug,tid=pair
         try:
@@ -203,13 +272,13 @@ def enrich(sources,previous):
         names=sorted({n for t in e.get('teams',[]) for n in clubs.get((e.get('slug'),str(t.get('id'))),[])})
         if names:e.update(possible_fins=names,possible_note='ESPN: joukkueen pelaajalista, ei vahvistettu ottelukokoonpano.')
     # Season driver listings are hints only, never inferred race starters.
-    future_f1=[e for e in all_events if e.get('kind')=='f1' and e['start'][:10]>today.isoformat() and e['start'][:10]<=(today+timedelta(days=65)).isoformat()]
+    future_f1=[e for e in all_events if e.get('sport')=='f1' and e['start'][:10]>=today.isoformat()]
     for y in {e['start'][:4] for e in future_f1}:
         try:
             j=p.get_json(f'https://api.jolpi.ca/ergast/f1/{y}/drivers.json',21600)
             names=sorted({(d.get('givenName','')+' '+d.get('familyName','')).strip() for d in j.get('MRData',{}).get('DriverTable',{}).get('Drivers',[]) if p.is_fin(d.get('nationality'))})
             for e in future_f1:
-                if e['start'][:4]==y and names:e.update(possible_fins=names,possible_note='Jolpica: kauden kuljettajalista, ei kilpailukohtainen vahvistus.')
+                if e['start'][:4]==y and names:e.update(possible_fins=names,possible_note='Jolpica: kauden kuljettajalista, ei kilpailukohtainen vahvistus.',possible_url=f'https://api.jolpi.ca/ergast/f1/{y}/drivers.json')
         except Exception as exc:print('F1 drivers',y,str(exc)[:100],flush=True)
     def one(e):
         try:
@@ -223,7 +292,9 @@ def enrich(sources,previous):
         if old:e['result']=old
         return 0
     with ThreadPoolExecutor(max_workers=8) as ex:count=sum(ex.map(one,done+nhls))
+    annotate_public_participants(all_events)
     print('Detailed results fetched:',count,'/',len(done)+len(nhls),flush=True)
+    print('Suomi: lähtölistat',sum(bool(e.get('fin_athletes')) for e in all_events),'joukkuevalinnat',sum(bool(e.get('fin_squad')) for e in all_events),'mahdolliset',sum(bool(e.get('possible_fins')) for e in all_events),flush=True)
 
 def main():
     old=read(OUT,{}); previous=old.get('sources',{})
