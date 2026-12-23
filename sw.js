@@ -1,5 +1,5 @@
-const CACHE='urheilu-v3.2.0';
-const SHELL=['./','./index.html','./style.css','./config.js','./app.js?v=3.2','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/arena.webp','./assets/futis.webp','./assets/formula.webp','./assets/ralli.webp','./assets/nhl.webp','./assets/winter.webp','./assets/tennis.webp','./assets/athletics.webp','./assets/golf.webp'];
+const CACHE='urheilu-v3.3.0';
+const SHELL=['./','./index.html','./style.css','./config.js','./app.js?v=3.3','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png','./assets/arena.webp','./assets/futis.webp','./assets/formula.webp','./assets/ralli.webp','./assets/nhl.webp','./assets/winter.webp','./assets/tennis.webp','./assets/athletics.webp','./assets/golf.webp'];
 const DATA=['./data/events.json','./data/omat_tapahtumat.json'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(SHELL.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));await Promise.allSettled(DATA.map(async x=>{const r=await fetch(new URL(x,self.registration.scope),{cache:'no-store'});if(r.ok)await c.put(new URL(x,self.registration.scope),r)}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('urheilu-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
