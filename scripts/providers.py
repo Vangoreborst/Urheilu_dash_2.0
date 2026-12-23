@@ -176,7 +176,7 @@ def nhl(d0, d1):
                 a, h = g["awayTeam"], g["homeTeam"]
                 an = a.get("commonName", {}).get("default") or a["abbrev"]
                 hn = h.get("commonName", {}).get("default") or h["abbrev"]
-                st = {"FUT": "pre", "PRE": "pre", "LIVE": "in", "CRIT": "in"}.get(g.get("gameState"), "post")
+                st = {"FUT": "pre", "PRE": "pre", "LIVE": "in", "CRIT": "in", "OFF": "post", "FINAL": "post"}.get(g.get("gameState"), "unknown")
                 sc = f'{a["score"]}–{h["score"]}' if st != "pre" and "score" in a else ""
                 out.append(ev("nhl", f"{an} @ {hn}", "NHL", g["startTimeUTC"], src="NHL Web API", kind="nhl", id=g["id"], state=st, score=sc, teams=[{"name":an,"logo":a.get("logo",""),"abbr":a["abbrev"]},{"name":hn,"logo":h.get("logo",""),"abbr":h["abbrev"]}],season=g.get("season"), url="https://www.nhl.com/gamecenter/"+str(g["id"])))
         day += timedelta(days=7)
@@ -194,7 +194,7 @@ def club(slug, d0, d1):
             continue
         names, state, sc = m
         out.append(ev("football", " – ".join(names), LEAGUES[slug], e["date"], src="ESPN", key=slug, kind="football",
-                      id=e["id"], slug=slug, state=state, score=sc, result=soccer_goals(e) if state in ("post","in") else None, teams=[{"name":c["team"]["displayName"],"logo":c["team"].get("logo","")} for c in sorted(e["competitions"][0]["competitors"], key=lambda c:c.get("homeAway")!="home")], status=e.get("status",{}).get("type",{}).get("shortDetail",""), url=next((x.get("href") for x in e.get("links",[]) if x.get("href")), "")))
+                      id=e["id"], slug=slug, state=state, score=sc, result=soccer_goals(e) if state in ("post","in") else None, teams=[{"name":c["team"]["displayName"],"id":c["team"].get("id"),"logo":c["team"].get("logo","")} for c in sorted(e["competitions"][0]["competitors"], key=lambda c:c.get("homeAway")!="home")], status=e.get("status",{}).get("type",{}).get("shortDetail",""), url=next((x.get("href") for x in e.get("links",[]) if x.get("href")), "")))
     return out
 
 def nat_comp(key, d0, d1):
@@ -229,7 +229,7 @@ def nat_comp(key, d0, d1):
             continue
         tv = ("Yle" if key == "nl" else "Yle (tarkista)") if isfin and key != "friendly" else ("Yle / MTV (tarkista)" if isfin else "tarkista")
         out.append(ev("football", " – ".join(fi(n) for n in names), name, e["date"], src="ESPN", kind="football",
-                      id=e["id"], slug=slug, state=state, score=sc, result=soccer_goals(e) if state in ("post","in") else None, cats=cats, tv=tv, teams=[{"name":fi(c["team"]["displayName"]),"logo":c["team"].get("logo","")} for c in sorted(e["competitions"][0]["competitors"], key=lambda c:c.get("homeAway")!="home")], url=next((x.get("href") for x in e.get("links",[]) if x.get("href")), "")))
+                      id=e["id"], slug=slug, state=state, score=sc, result=soccer_goals(e) if state in ("post","in") else None, cats=cats, tv=tv, status=e.get("status",{}).get("type",{}).get("shortDetail",""), teams=[{"name":fi(c["team"]["displayName"]),"id":c["team"].get("id"),"logo":c["team"].get("logo","")} for c in sorted(e["competitions"][0]["competitors"], key=lambda c:c.get("homeAway")!="home")], url=next((x.get("href") for x in e.get("links",[]) if x.get("href")), "")))
     return out
 
 def tennis(d0, d1):
@@ -249,7 +249,7 @@ def tennis(d0, d1):
                     rows=[dict(name=x['athlete']['displayName'],country=country(x['athlete']),fin=is_fin(country(x['athlete'])),sets=' '.join(str(int(v['value'])) for v in x.get('linescores',[]) if isinstance(v.get('value'),(int,float))),winner=x.get('winner',False)) for x in cs]
                     result=dict(type='tennis',source='ESPN',rows=rows) if st in ('post','in') and any(x['sets'] for x in rows) else None
                     score='–'.join(str(sum(bool(v.get('winner')) for v in x.get('linescores',[]))) for x in cs) if result else ''
-                    out.append(ev('tennis',' – '.join(x['name'] for x in rows),tour.upper()+' · '+name,co['date'],src='ESPN',id=co['id'],state=st or 'pre',score=score,result=result,fin_athletes=[x['name'] for x in rows if x['fin']],url='https://www.espn.com/tennis/scoreboard'))
+                    out.append(ev('tennis',' – '.join(x['name'] for x in rows),tour.upper()+' · '+name,co['date'],src='ESPN',id=co['id'],state=st or 'pre',score=score,result=result,fin_athletes=[x['name'] for x in rows if x['fin']],fin_source='ESPN ottelupari',fin_list_complete=all(bool(x['country']) for x in rows),url='https://www.espn.com/tennis/scoreboard'))
     return out
 
 def golf(d0, d1):
@@ -260,16 +260,17 @@ def golf(d0, d1):
         for e in j.get('events',[]):
             st=e.get('status',{}).get('type',{}).get('state','pre'); co=next(iter(e.get('competitions',[])),{}); rows=[]
             # ESPN order is leaderboard order, not necessarily tied rank. Derive tied rank only for numeric equal scores, excluding unclassified entries.
-            entries=sorted(co.get('competitors',[]),key=lambda x:x.get('order',999999)); ranks={}
+            entries=sorted(co.get('competitors',[]),key=lambda x:x.get('order',999999)); ranks={}; entrants=[]
             for x in entries:
                 a=x.get('athlete',{}); nm=a.get('displayName'); sc=str(x.get('score','')); order=x.get('order'); nat=country(a)
+                if nm and is_fin(nat):entrants.append(nm)
                 if not nm or not sc:continue
                 rank=None
                 if re.fullmatch(r'[+-]?\d+|E',sc) and isinstance(order,int) and order>0:
                     rank=ranks.setdefault(sc,order)
                 if (rank is not None and rank<=10) or is_fin(nat):rows.append(dict(rank=rank,name=nm,country=nat,fin=is_fin(nat),value=sc,medal=False))
             result=dict(type='rank',source='ESPN · tulosjärjestys',rows=rows,final=st=='post') if rows and st in ('post','in') else None
-            out.append(ev('golf',e.get('name','Turnaus'),name,e['date'],e.get('endDate'),src='ESPN',allday=True,state=st,result=result,url='https://www.espn.com/golf/leaderboard'))
+            out.append(ev('golf',e.get('name','Turnaus'),name,e['date'],e.get('endDate'),src='ESPN',allday=True,state=st,result=result,fin_athletes=entrants,fin_source='ESPN kilpailijalista',url='https://www.espn.com/golf/leaderboard'))
     if not out and err:raise err
     return out
 

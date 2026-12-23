@@ -8,7 +8,7 @@ import providers as p
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'data/events.json'
 now=datetime.now(timezone.utc)
-today=now.date()
+today=now.astimezone(ZoneInfo('Europe/Helsinki')).date()
 d0,d1=today-timedelta(days=14),today+timedelta(days=65)
 def read(path, default):
     try:return json.loads(path.read_text(encoding='utf-8'))
@@ -40,6 +40,17 @@ def ics(feed):
         if (b or a)[:10]<d0.isoformat() or a[:10]>(today+timedelta(days=400)).isoformat():continue
         title=v['SUMMARY'][0].replace('\\,',',').replace('\\;',';').replace('\\n',' ')
         out.append(p.ev(feed['sport'],title,feed['name'],a,b,feed['name'],allday=ad,local=ad,url=v.get('URL',(feed.get('website',url),{}))[0],tv='Tarkista',venue=v.get('LOCATION',('',{}))[0].replace('\\,',',')))
+    for e in out:
+        # Rights are not a programme schedule; use a time-limited, clearly marked hint.
+        if feed['sport']=='winter' and 'Snow-Online' in feed['name'] and '2026-10-01'<=e['start'][:10]<='2027-04-30':
+            e.update(tv='Viaplay / Yle (tarkista)',tv_url='https://press.viaplaygroup.fi/post/ihan-kaikki-hiihdon-maailmancupit-ja-koko-tour-de-ski-yksinoikeu',tv_confirmed=False)
+        # One specifically verified programme/list; no propagation to other races or runs.
+        if e['sport']=='winter' and e['start'][:10]=='2026-12-23' and 'madonna di campiglio' in e.get('venue','').lower() and '[M] Slalom' in e['title']:
+            tv_url='https://www.telsu.fi/alppihiihdon-maailmancup-miesten-pujottelu-madonna-di-campiglio'
+            if '1st run' in e['title']:
+                e.update(tv='Viaplay TV (maksuton kanava)',tv_confirmed=True,tv_time='18.40',tv_url=tv_url,fin_athletes=['Eduard Hallberg','Jesper Pohjolainen','Salomo Sirviö'],fin_source='FIS: ensimmäisen kierroksen lähtölista 22.12.2026',fin_list_complete=True,fin_url='https://assets.fis-ski.com/DB/v2/download/competition-attachment/83411de3-5eb9-43d3-b585-b365c29dc31c.pdf')
+            elif '2nd run' in e['title']:
+                e.update(tv='Viaplay 1 Urheilu',tv_confirmed=True,tv_time='21.55',tv_url=tv_url)
     return out
 def f1():
     out=p.f1()
@@ -64,7 +75,7 @@ def ibu():
         races=p.get_json(base+'Competitions?EventId='+e['EventId'])
         for r in races:
             if not r.get('StartTime') or r.get('ScheduleStatus')=='CANCELLED':continue
-            out.append(p.ev('winter','Ampumahiihto – '+r.get('ShortDescription',r['Description']),e['ShortDescription'],r['StartTime'],src='IBU Datacenter',kind='ibu',id=r['RaceId'],url='https://biathlonresults.com/',dur=0,tv='Tarkista'))
+            out.append(p.ev('winter','Ampumahiihto – '+r.get('ShortDescription',r['Description']),e['ShortDescription'],r['StartTime'],src='IBU Datacenter',kind='ibu',id=r['RaceId'],url='https://biathlonresults.com/',dur=0,tv='Yle / Yle Areena',tv_url='https://areena.yle.fi/1-3863007?t=tulevat-jaksot',tv_confirmed=False))
     return out
 # Structured results. Never derive athletes' citizenship from names.
 def rank_rows(rows):
@@ -86,6 +97,11 @@ def ibu_result(e):
         rows.append(dict(rank=rank,name=nm,country=nat,fin=p.is_fin(nat),value=value,note=('Ammunta '+r['Shootings']) if r.get('Shootings') else '',medal=bool(rank and 1<=rank<=3)))
     return dict(type='rank',source='IBU Datacenter',rows=rank_rows(rows),final=True) if rows else None
 
+def ibu_start(e):
+    j=p.get_json('https://api.biathlonresults.com/modules/sportapi/api/Results?RaceId='+e['id'])
+    if j.get('IsStartList') is not True or not j.get('Results'):return
+    rows=j['Results']; names=sorted({r['Name'] for r in rows if r.get('Name') and p.is_fin(r.get('Nat'))})
+    e.update(fin_athletes=names,fin_list_complete=all(bool(r.get('Nat')) for r in rows if r.get('Name')),fin_source='IBU Datacenter: julkaistu lähtölista',fin_url='https://biathlonresults.com/')
 def f1_result(e):
     ep={'race':('results','Results'),'q':('qualifying','QualifyingResults'),'sprint':('sprint','SprintResults')}.get(e.get('session'))
     if not ep or not e.get('round'):return None
@@ -167,6 +183,34 @@ def enrich(sources,previous):
     with ThreadPoolExecutor(max_workers=8) as ex:rosters=dict(ex.map(roster,sorted(teams)))
     for e in upcoming:
         e['possible_fins']=sorted({nhl_name(x) for t in e.get('teams',[]) for x in rosters.get(t.get('abbr'),{}).values() if x.get('birthCountry')=='FIN' and nhl_name(x)})
+    # Upcoming IBU start lists are only requested close to competition, when published.
+    near=[e for e in all_events if e.get('kind')=='ibu' and e.get('state')!='post' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat() and e['start'][:10]>=today.isoformat()]
+    def start_list(e):
+        try:ibu_start(e)
+        except Exception as exc:print('IBU start list',e.get('id'),str(exc)[:100],flush=True)
+    with ThreadPoolExecutor(max_workers=5) as ex:list(ex.map(start_list,near))
+    # National squad/club roster is not a match lineup. Limit club lookups to near-term fixtures.
+    soccer=[e for e in all_events if e.get('kind')=='football' and e.get('state')=='pre' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=2)).isoformat()]
+    pairs=sorted({(e['slug'],str(t['id'])) for e in soccer if e.get('slug') in p.LEAGUES for t in e.get('teams',[]) if t.get('id')})[:48]
+    def soccer_roster(pair):
+        slug,tid=pair
+        try:
+            j=p.get_json(f'https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{tid}/roster',21600)
+            return pair,sorted({a['displayName'] for a in j.get('athletes',[]) if a.get('displayName') and p.is_fin(p.country(a))})
+        except Exception as exc:print('ESPN club roster',pair,str(exc)[:100],flush=True);return pair,[]
+    with ThreadPoolExecutor(max_workers=6) as ex:clubs=dict(ex.map(soccer_roster,pairs))
+    for e in soccer:
+        names=sorted({n for t in e.get('teams',[]) for n in clubs.get((e.get('slug'),str(t.get('id'))),[])})
+        if names:e.update(possible_fins=names,possible_note='ESPN: joukkueen pelaajalista, ei vahvistettu ottelukokoonpano.')
+    # Season driver listings are hints only, never inferred race starters.
+    future_f1=[e for e in all_events if e.get('kind')=='f1' and e['start'][:10]>today.isoformat() and e['start'][:10]<=(today+timedelta(days=65)).isoformat()]
+    for y in {e['start'][:4] for e in future_f1}:
+        try:
+            j=p.get_json(f'https://api.jolpi.ca/ergast/f1/{y}/drivers.json',21600)
+            names=sorted({(d.get('givenName','')+' '+d.get('familyName','')).strip() for d in j.get('MRData',{}).get('DriverTable',{}).get('Drivers',[]) if p.is_fin(d.get('nationality'))})
+            for e in future_f1:
+                if e['start'][:4]==y and names:e.update(possible_fins=names,possible_note='Jolpica: kauden kuljettajalista, ei kilpailukohtainen vahvistus.')
+        except Exception as exc:print('F1 drivers',y,str(exc)[:100],flush=True)
     def one(e):
         try:
             r={'nhl':lambda:nhl_result(e,rosters),'ibu':lambda:ibu_result(e),'f1':lambda:f1_result(e)}[e['kind']]()
