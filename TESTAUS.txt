@@ -1,0 +1,8 @@
+Testattu 23.12.2026
+- Tiedonhaku: Python update.py oikeita ulkoisia lähteitä käyttäen. 32 lähderyhmää, 1 568 tapahtumatietuetta. Kaikki lähdehaut palautuivat ilman virhettä, mutta osassa ei ollut tulevia tapahtumia. Julkaistut kausikalenterit täydentävät osan näistä.
+- JavaScriptin syntaksi: node --check; Pythonin käännöstarkistus: py_compile.
+- Manifestin ikonit, palvelutyöntekijän välimuistipolut, workflow-kopion vastaavuus ja JSON:n rakenne tarkistettu.
+- Chromium/Playwright 393 × 873 mobiilinäkymä: sivu latautui; 11 tapahtumaa oletusnäkymässä, tapahtuman lisäys, suosikki, talviteema, kuukausikalenteri, haku, paikallinen säilyminen sivun uudelleenlatauksessa, service workerin offline-uudelleenlataus. Ei JavaScriptin sivuvirheitä.
+- DOM-toimintatestissä myös omien tapahtumien muokkaus ja poisto onnistuivat.
+- Varsinaista GitHub Pages -julkaisua käyttäjän repositoriossa ei tehty. GitHub Actionsin ajastettu ajo ja Androidin asennusvalikko tulee vielä tarkistaa oikeassa julkaistussa osoitteessa.
+- Suoran selaimen livehakujen saatavuus riippuu rajapinnan CORS-asetuksista. TV-lähetyksiä ei varmennettu.

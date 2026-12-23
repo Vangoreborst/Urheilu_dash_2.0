@@ -1,0 +1,56 @@
+[
+  {
+    "sport": "rally",
+    "name": "WRC / DORD",
+    "url": "https://dord.racing/ical/wrc.ics",
+    "website": "https://dord.racing/calendars"
+  },
+  {
+    "sport": "rally",
+    "name": "ERC / DORD",
+    "url": "https://dord.racing/ical/erc.ics",
+    "website": "https://dord.racing/calendars"
+  },
+  {
+    "sport": "endurance",
+    "name": "WEC / DORD",
+    "url": "https://dord.racing/ical/wec.ics",
+    "website": "https://dord.racing/calendars"
+  },
+  {
+    "sport": "endurance",
+    "name": "GT World Challenge Europe / DORD",
+    "url": "https://dord.racing/ical/gtwce.ics",
+    "website": "https://dord.racing/calendars"
+  },
+  {
+    "sport": "f23",
+    "name": "F2 / Motorsport Radio",
+    "url": "https://calendar.google.com/calendar/ical/6beacfee7412c349dc57762709aba6aab993f2b4d2ac31e5b8610557dcd58c52%40group.calendar.google.com/public/basic.ics",
+    "website": "https://motorsport.radio/calendar"
+  },
+  {
+    "sport": "f23",
+    "name": "F3 / Motorsport Radio",
+    "url": "https://calendar.google.com/calendar/ical/d22e326d8e0f4191feca49d810104263eab7fb0c4349b5521d420119b549d821%40group.calendar.google.com/public/basic.ics",
+    "website": "https://motorsport.radio/calendar"
+  },
+  {
+    "sport": "winter",
+    "name": "Maastohiihto / Snow-Online",
+    "url": "https://calendar.google.com/calendar/ical/ff7467f50b2b1a58e6fdb5e02ddc444f762b7b148f8bb8d8277de4a68fb81a86%40group.calendar.google.com/public/basic.ics",
+    "website": "https://www.snow-online.com/skimag/cross-country-world-cup-calendar-dates-venues.htm"
+  },
+  {
+    "sport": "winter",
+    "name": "Mäkihyppy / Snow-Online",
+    "url": "https://calendar.google.com/calendar/ical/2181b56ac256fbbdac6594c8b1f67c85d0f01b4fee2162df336f8c01a7b7e8b1%40group.calendar.google.com/public/basic.ics",
+    "website": "https://www.snow-online.com/skimag/fis-ski-jumping-world-cup-schedule-dates-and-venues.htm"
+  },
+  {
+    "sport": "winter",
+    "name": "Yhdistetty / Snow-Online",
+    "url": "https://calendar.google.com/calendar/ical/d5f5267e28e3d9a4a0fcfc80625a18717ff4ccede3faf7071f355af51edede2b%40group.calendar.google.com/public/basic.ics",
+    "website": "https://www.snow-online.com/skimag/nordic-combined-world-cup-calendar-dates-venues.htm"
+  }
+]
