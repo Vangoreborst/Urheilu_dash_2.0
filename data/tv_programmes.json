@@ -1,0 +1,360 @@
+[
+  {
+    "date": "2026-12-28",
+    "sport": "winter",
+    "title": "[W] Giant Slalom (1st run)",
+    "venue": "Gosau",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "10.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": true
+    }
+  },
+  {
+    "date": "2026-12-28",
+    "sport": "winter",
+    "title": "[W] Giant Slalom (2nd run)",
+    "venue": "Gosau",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "13.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": false
+    }
+  },
+  {
+    "date": "2026-12-28",
+    "sport": "winter",
+    "title": "[W] Ski Jumping: Individual HS 137",
+    "venue": "Oberstdorf",
+    "fields": {
+      "tv": "Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "16.10",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2026-12-28",
+    "sport": "winter",
+    "title": "[M] Ski Jumping: Quali HS 137",
+    "venue": "Oberstdorf",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "18.40",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2026-12-29",
+    "sport": "winter",
+    "title": "[W] Slalom (1st run)",
+    "venue": "Gosau",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "10.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": true
+    }
+  },
+  {
+    "date": "2026-12-29",
+    "sport": "winter",
+    "title": "[W] Slalom (2nd run)",
+    "venue": "Gosau",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "13.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": false
+    }
+  },
+  {
+    "date": "2026-12-29",
+    "sport": "winter",
+    "title": "[M] Ski Jumping: Individual HS 137",
+    "venue": "Oberstdorf",
+    "fields": {
+      "tv": "Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "17.25",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-01",
+    "sport": "winter",
+    "title": "[W/M] Cross-Country: Sprint Classic Quali",
+    "venue": "Les Rousses",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "12.15",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": true
+    }
+  },
+  {
+    "date": "2027-01-01",
+    "sport": "winter",
+    "title": "[W/M] Cross-Country: Sprint Classic Finals",
+    "venue": "Les Rousses",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "14.50",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-01",
+    "sport": "winter",
+    "title": "[M] Ski Jumping: Individual HS 142",
+    "venue": "Garmisch",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "17.00",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "sport": "winter",
+    "title": "[M] Giant Slalom (1st run)",
+    "venue": "Kranjska Gora",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "10.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": true
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "sport": "winter",
+    "title": "[W] Cross-Country: 20km Classic Mass Start",
+    "venue": "Les Rousses",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "11.00",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "sport": "winter",
+    "title": "[M] Cross-Country: 20km Classic Mass Start",
+    "venue": "Les Rousses",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "14.45",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "sport": "winter",
+    "title": "[W] Ski Jumping: Individual HS 128",
+    "venue": "Innsbruck",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "16.30",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": true
+    }
+  },
+  {
+    "date": "2027-01-02",
+    "sport": "winter",
+    "title": "[M] Ski Jumping: Quali HS 128",
+    "venue": "Innsbruck",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "18.40",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-03",
+    "sport": "winter",
+    "title": "[M] Slalom (1st run)",
+    "venue": "Kranjska Gora",
+    "fields": {
+      "tv": "Viaplay TV (maksuton) · Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "10.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "free",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026",
+      "tv_antenna": true
+    }
+  },
+  {
+    "date": "2027-01-03",
+    "sport": "winter",
+    "title": "[M] Slalom (2nd run)",
+    "venue": "Kranjska Gora",
+    "fields": {
+      "tv": "Viaplay 1 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "13.55",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-03",
+    "sport": "winter",
+    "title": "[W] Cross-Country: 15km Free Pursuit",
+    "venue": "Les Rousses",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "13.50",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-03",
+    "sport": "winter",
+    "title": "[M] Cross-Country: 15km Free Pursuit",
+    "venue": "Les Rousses",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "16.00",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-03",
+    "sport": "winter",
+    "title": "[M] Ski Jumping: Individual HS 128",
+    "venue": "Innsbruck",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "17.20",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-04",
+    "sport": "winter",
+    "title": "[W] Giant Slalom (1st run)",
+    "venue": "Flachau",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "18.40",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-04",
+    "sport": "winter",
+    "title": "[W] Giant Slalom (2nd run)",
+    "venue": "Flachau",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "21.40",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-05",
+    "sport": "winter",
+    "title": "[M] Cross-Country: 15km Classic Mass Start",
+    "venue": "Oberstdorf",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "13.45",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-05",
+    "sport": "winter",
+    "title": "[W] Cross-Country: 15km Classic Mass Start",
+    "venue": "Oberstdorf",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "16.15",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  },
+  {
+    "date": "2027-01-05",
+    "sport": "winter",
+    "title": "[M] Ski Jumping: Quali HS 142",
+    "venue": "Bischofshofen",
+    "fields": {
+      "tv": "Viaplay 3 Urheilu / Viaplay (maksullinen)",
+      "tv_confirmed": true,
+      "tv_time": "17.35",
+      "tv_url": "https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html",
+      "tv_access": "paid",
+      "tv_source": "Viaplayn ohjelmatiedote 21.12.2026"
+    }
+  }
+]

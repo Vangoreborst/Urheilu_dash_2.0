@@ -5,6 +5,8 @@ from datetime import datetime, date, timedelta, timezone
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor
 import providers as p
+import tv_programmes
+import yle_programmes
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'data/events.json'
 now=datetime.now(timezone.utc)
@@ -44,6 +46,8 @@ def ics(feed):
         # Rights are not a programme schedule; use a time-limited, clearly marked hint.
         if feed['sport']=='winter' and 'Snow-Online' in feed['name'] and '2026-10-01'<=e['start'][:10]<='2027-04-30':
             e.update(tv='Viaplay / Yle (tarkista)',tv_url='https://press.viaplaygroup.fi/post/ihan-kaikki-hiihdon-maailmancupit-ja-koko-tour-de-ski-yksinoikeu',tv_confirmed=False)
+            if 'tour de ski' in e.get('venue','').lower() and '2027-01-01'<=e['start'][:10]<='2027-01-10':
+                e.update(tv='Viaplay (tarkista lähetys)',tv_url='https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html')
         # One specifically verified programme/list; no propagation to other races or runs.
         if e['sport']=='winter' and e['start'][:10]=='2026-12-23' and 'madonna di campiglio' in e.get('venue','').lower() and '[M] Slalom' in e['title']:
             tv_url='https://www.telsu.fi/alppihiihdon-maailmancup-miesten-pujottelu-madonna-di-campiglio'
@@ -367,7 +371,17 @@ def main():
     editorial=[e for e in editorial if not has_auto(e) and (e.get('end') or e['start'])[:10]>=d0.isoformat()]
     sources['Julkaistut kausikalenterit']={'updated':'2026-12-23T12:00:00Z','status':'ok','events':editorial}
     directory,roster_cache,total=enrich(sources,previous,old.get('club_rosters',{}))
-    doc={'generated':now.isoformat(),'sources':sources,'finn_teams':directory,'club_rosters':roster_cache,'club_total':total}
+    try:
+        tv_guide=tv_programmes.enrich(sources,old.get('tv_guide',{}),now,ROOT/'data/tv_programmes.json')
+        all_events=[e for v in sources.values() for e in v.get('events',[])]
+        yle_guide=yle_programmes.collect(all_events,now,old.get('tv_guide',{}).get('yle',{}))
+        yle_programmes.apply(all_events,yle_guide)
+        tv_guide['yle']=yle_guide
+        print('TV Yle:',sum(len(v.get('found',[])) for v in yle_guide.values()),'channel matches',flush=True)
+    except Exception as exc:
+        print('TV guide ERROR',str(exc)[:200],flush=True)
+        tv_guide={}
+    doc={'generated':now.isoformat(),'sources':sources,'finn_teams':directory,'club_rosters':roster_cache,'club_total':total,'tv_guide':tv_guide}
     OUT.parent.mkdir(exist_ok=True)
     tmp=OUT.with_suffix('.tmp');tmp.write_text(json.dumps(doc,ensure_ascii=False,separators=(',',':')),encoding='utf-8');tmp.replace(OUT)
 if __name__=='__main__':main()
