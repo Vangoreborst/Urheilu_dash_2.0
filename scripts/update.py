@@ -44,7 +44,7 @@ def ics(feed):
         out.append(p.ev(feed['sport'],title,feed['name'],a,b,feed['name'],allday=ad,local=ad,url=v.get('URL',(feed.get('website',url),{}))[0],tv='Tarkista',venue=v.get('LOCATION',('',{}))[0].replace('\\,',',')))
     for e in out:
         # Rights are not a programme schedule; use a time-limited, clearly marked hint.
-        if feed['sport']=='winter' and 'Snow-Online' in feed['name'] and '2026-10-01'<=e['start'][:10]<='2027-04-30':
+        if feed['sport']=='winter' and 'Snow-Online' in feed['name'] and 'Ampumahiihto' not in feed['name'] and '2026-10-01'<=e['start'][:10]<='2027-04-30':
             e.update(tv='Viaplay / Yle (tarkista)',tv_url='https://press.viaplaygroup.fi/post/ihan-kaikki-hiihdon-maailmancupit-ja-koko-tour-de-ski-yksinoikeu',tv_confirmed=False)
             if 'tour de ski' in e.get('venue','').lower() and '2027-01-01'<=e['start'][:10]<='2027-01-10':
                 e.update(tv='Viaplay (tarkista lähetys)',tv_url='https://www.epressi.com/tiedotteet/media/joulunajan-huippu-urheilut-viaplaylla-tour-de-ski-yksinoikeudella-ja-nhlaa-seka-valioliigaa-parhaaseen-katseluaikaan.html')
@@ -56,6 +56,35 @@ def ics(feed):
             elif '2nd run' in e['title']:
                 e.update(tv='Viaplay 1 Urheilu',tv_confirmed=True,tv_time='21.55',tv_url=tv_url)
     return out
+
+def start_dt(e):
+    dt=datetime.fromisoformat(e['start'].replace('Z','+00:00'))
+    return dt if dt.tzinfo else dt.replace(tzinfo=ZoneInfo('Europe/Helsinki'))
+
+def calendar_day(e):
+    return start_dt(e).astimezone(ZoneInfo('Europe/Helsinki')).date()
+
+def final_result(e):
+    return bool((e.get('result') or {}).get('final'))
+
+def combine_backup(sources, primary_name, backup_name):
+    # The backup supplies uncovered dates, or replaces stale schedules on covered days.
+    # Preserve official final results and never label calendar-only events as live results.
+    primary=sources.get(primary_name,{}); backup=sources.get(backup_name,{})
+    pp=primary.get('events',[]); bb=backup.get('events',[])
+    if not bb:return
+    if primary.get('status')!='ok' and backup.get('status')=='ok':
+        days={calendar_day(e) for e in bb}
+        pp=[e for e in pp if calendar_day(e) not in days or final_result(e)]
+        primary['events']=pp
+        final=[e for e in pp if final_result(e)]
+        bb=[e for e in bb if not any(calendar_day(e)==calendar_day(x) and abs((start_dt(e)-start_dt(x)).total_seconds())<=1800 for x in final)]
+    else:
+        days={calendar_day(e) for e in pp}
+        bb=[e for e in bb if calendar_day(e) not in days]
+    backup['events']=bb
+    backup['note']='Varakalenteri: käytössä '+str(len(bb))+' tapahtumaa; ei vahvistettuja tuloksia.'
+
 def f1():
     out=p.f1()
     # next season calendar obtained from published API where available
@@ -197,7 +226,7 @@ def annotate_public_participants(events):
                 squad(TOUR,'Hiihtoliitto 22.12.2026: Tour de Skille valittu joukkue, etappikohtainen lähtölista voi muuttua.',HIIHTO)
             elif 'four hills' in t and '2026-12-27'<=d<='2027-01-06' and 'mäkihyppy' in t:
                 squad(JUMP,'Hiihtoliitto 22.12.2026: mäkiviikolle valittu joukkue, karsinta ja kilpailukohtainen lähtö vahvistamatta.',HIIHTO)
-            elif e.get('kind')=='ibu' and 'pokljuka' in t and '2027-01-02'<=d<='2027-01-03':
+            elif (e.get('kind')=='ibu' or 'ampumahiihto' in t) and 'pokljuka' in t and '2027-01-02'<=d<='2027-01-03':
                 squad(POK,'Ampumahiihtoliitto 18.12.2026: Pokljukan joukkuevalinta, ei kilpailun tai viestin lopullinen kokoonpano.',POKLJUKA)
             elif '2026-12-23'<=d<='2027-03-31':
                 if 'maastohiihto' in t:
@@ -206,7 +235,7 @@ def annotate_public_participants(events):
                     hint(select_names(e,JUMP_SEASON),'Hiihtoliitto: A-maajoukkue 2026–27 (4.5.2026), ei tämän kilpailun valinta.',HIIHTO_SEASON)
                 elif 'yhdistetty' in t:
                     hint(select_names(e,COMBINED),'Hiihtoliitto: A-maajoukkue 2026–27 (4.5.2026), ei tämän kilpailun valinta.',HIIHTO_SEASON)
-                elif e.get('kind')=='ibu':
+                elif e.get('kind')=='ibu' or 'ampumahiihto' in t:
                     hint(select_names(e,POK),'Viimeisin julkaistu joukkue (Pokljuka 18.12.2026), ei tämän kilpailun valinta.',POKLJUKA)
                 elif 'alppihiihto' in t and 'slalom' in title:
                     first=first_run.get((d,e.get('venue',''),title))
@@ -238,7 +267,7 @@ def enrich(sources,previous,old_rosters=None):
         if old and old.get('final') and old.get('complete',True) and old.get('rows') and (kind!='nhl' or ('fin_players' in old and old.get('roster_complete'))):
             e['result']=old; e['state']='post';continue
         if kind=='nhl' and start>=recent and e.get('state') in ('post','in'):nhls.append(e)
-        elif kind=='ibu' and start>=d0.isoformat():done.append(e)
+        elif kind=='ibu' and sources.get('Ampumahiihto (IBU)',{}).get('status')=='ok' and start>=d0.isoformat():done.append(e)
         elif kind=='f1' and start>=oldf1 and e.get('session') in ('race','q','sprint'):done.append(e)
     # One roster lookup per relevant team, rather than one per scorer. Cache it in process.
     upcoming=[e for e in all_events if e.get('kind')=='nhl' and e.get('state')=='pre' and e['start'][:10]>=today.isoformat()]
@@ -257,7 +286,7 @@ def enrich(sources,previous,old_rosters=None):
         elif prev.get(e.get('uid'),{}).get('possible_fins'):
             e.update(possible_fins=prev[e['uid']]['possible_fins'],possible_note='NHL: edellisen haun pelaajalista, ajantasaisuus tarkistamatta.',possible_url='https://www.nhl.com/players/')
     # Upcoming IBU start lists are only requested close to competition, when published.
-    near=[e for e in all_events if e.get('kind')=='ibu' and e.get('state')!='post' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat() and e['start'][:10]>=today.isoformat()]
+    near=[e for e in all_events if sources.get('Ampumahiihto (IBU)',{}).get('status')=='ok' and e.get('kind')=='ibu' and e.get('state')!='post' and today.isoformat()<=e['start'][:10]<=(today+timedelta(days=7)).isoformat() and e['start'][:10]>=today.isoformat()]
     def start_list(e):
         try:ibu_start(e)
         except Exception as exc:print('IBU start list',e.get('id'),str(exc)[:100],flush=True)
@@ -342,7 +371,8 @@ def main():
     jobs={'F1 (Jolpica)':f1,'NHL':lambda:p.nhl(d0,d1),'Tennis':lambda:p.tennis(d0,d1),'Golf':lambda:p.golf(d0,d1),'Ampumahiihto (IBU)':ibu}
     for k in p.LEAGUES:jobs['ESPN / '+p.LEAGUES[k]]=lambda k=k:p.club(k,d0,today+timedelta(days=35))
     for k in p.NAT:jobs['ESPN / '+p.NAT[k][1]]=lambda k=k:p.nat_comp(k,d0,today+timedelta(days=150))
-    for f in read(ROOT/'lahteet.json',[]):jobs[f['name']]=lambda f=f:ics(f)
+    feeds=read(ROOT/'lahteet.json',[])
+    for f in feeds:jobs[f['name']]=lambda f=f:ics(f)
     def run(item):
         name,fn=item
         try:
@@ -359,9 +389,11 @@ def main():
             print(name,'ERROR',str(exc)[:150],flush=True)
             return name,{**previous.get(name,{'events':[],'updated':None}),'status':'error','error':str(exc)[:200]}
     with ThreadPoolExecutor(max_workers=8) as ex:sources=dict(ex.map(run,jobs.items()))
+    for feed in feeds:
+        if feed.get('backup_for'):combine_backup(sources,feed['backup_for'],feed['name'])
     editorial=read(ROOT/'data/editorial.json',[])
     auto_f1=sources.get('F1 (Jolpica)',{}).get('events',[])
-    auto_f2=sources.get('F2 / Motorsport Radio',{}).get('events',[])
+    auto_f2=sources.get('F2 / Motorsport Radio',{}).get('events',[])+sources.get('F2 / GreenFlag TV',{}).get('events',[])
     auto_f3=sources.get('F3 / Motorsport Radio',{}).get('events',[])
     def has_auto(e):
         if e['sport']=='f1':return any(x.get('session')=='race' and x['start'][:10]==e['start'][:10] for x in auto_f1)
@@ -369,7 +401,7 @@ def main():
             return any(e['start'][:10]<=x['start'][:10]<=e['end'][:10] for x in (auto_f2 if e['title'].startswith('F2') else auto_f3))
         return False
     editorial=[e for e in editorial if not has_auto(e) and (e.get('end') or e['start'])[:10]>=d0.isoformat()]
-    sources['Julkaistut kausikalenterit']={'updated':'2026-12-23T12:00:00Z','status':'ok','events':editorial}
+    sources['Julkaistut kausikalenterit']={'updated':'2026-12-30T11:00:00Z','status':'ok','events':editorial}
     directory,roster_cache,total=enrich(sources,previous,old.get('club_rosters',{}))
     try:
         tv_guide=tv_programmes.enrich(sources,old.get('tv_guide',{}),now,ROOT/'data/tv_programmes.json')

@@ -58,5 +58,19 @@
     "name": "Alppihiihto / Snow-Online",
     "url": "https://calendar.google.com/calendar/ical/9e14a71c27b3b62db068273fb255e89aab996ff5972ba08a3e5dfe07ee2f0459%40group.calendar.google.com/public/basic.ics",
     "website": "https://www.snow-online.com/skimag/alpine-skiing-world-cup-dates-calendar-schedule-venues.htm"
+  },
+  {
+    "sport": "winter",
+    "name": "Ampumahiihto / Snow-Online",
+    "url": "https://calendar.google.com/calendar/ical/e52e930cfcb7453e1cb1098eac85583e7ec19522ab88916c1a7238a14a877f3b%40group.calendar.google.com/public/basic.ics",
+    "website": "https://www.snow-online.com/skimag/ibu-world-cup-biathlon-schedule-dates-and-venues.htm",
+    "backup_for": "Ampumahiihto (IBU)"
+  },
+  {
+    "sport": "f23",
+    "name": "F2 / GreenFlag TV",
+    "url": "https://www.greenflagtv.com/calendars/f2.ics",
+    "website": "https://www.greenflagtv.com/calendars/f2/",
+    "backup_for": "F2 / Motorsport Radio"
   }
 ]
