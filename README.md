@@ -1,4 +1,9 @@
-# Urheilu 3.4
+# Urheilu 3.4.2
+
+## Käynnissä-näkymä (3.4.2)
+
+- Kellonaikaan sidotut kalenteritapahtumat (mm. mäkihypyn karsinnat) näkyvät alkamis- ja päättymisaikansa välissä merkinnällä **Arvio: käynnissä**. Vahvistettu LIVE säilyy erillisenä. Käynnissä-laskuri käyttää samaa rajausta; koko päivän tapahtumia ei lasketa mukaan ilman vahvistettua LIVE-tietoa.
+- Testit: `node scripts/test_live_filter.js`.
 
 Suomenkielinen PWA GitHub Pagesiin. Käynnistä asennus lukemalla **ASENNUS.md**. Käyttöliittymä toimii ilman Python-palvelinta; Pythonin tietojenhakuskripti toimii GitHub Actionsissa. Mukana aidot 23.12.2026 ladatut tiedot ja lähdekohtainen tilanne. Ei avaimia, käyttäjätunnuksia tai maksullisia rajapintoja.
 
