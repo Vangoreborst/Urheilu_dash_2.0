@@ -4,8 +4,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
-const stateCode = app.split('\n').filter(l => /^function (state|isRunning)\(/.test(l)).join('\n');
-const {state, isRunning} = vm.runInNewContext(stateCode + '\n;({state, isRunning})');
+const stateCode = app.split('\n').filter(l => /^function (calendarEnd|state|isRunning|elapsedLabel)\(/.test(l)).join('\n');
+const {calendarEnd, state, isRunning, elapsedLabel} = vm.runInNewContext(stateCode + '\n;({calendarEnd, state, isRunning, elapsedLabel})');
 const at = s => Date.parse('2026-12-31T' + s + ':00+02:00');
 const ski = {sport:'winter', a:new Date(at('17:30')), b:new Date(at('18:30')), z:new Date(at('18:30')), ad:false};
 assert.equal(state(ski,at('17:29')), 'pre');
@@ -25,5 +25,31 @@ const live = {...ski,state:'in',source:{updated:new Date(at('17:40')).toISOStrin
 assert.equal(state(live,at('17:45')),'in');
 assert.equal(isRunning(live,at('18:35')),false); // 55-minute-old source 
 assert.ok(app.includes("if(p==='live')return base.filter(e=>isRunning(e,n));"));
-assert.ok(app.includes("$('#live-count').textContent=base.filter(e=>isRunning(e,now)).length;"));
+assert.ok(app.includes("$('#live-count').textContent=running.length;"));
+assert.ok(app.includes("mode='live',filter='all'"));
+assert.ok(app.includes("return [['live','Käynnissä'],['today','Tänään']"));
+
+// Regression for the actual 2027-01-01 Snow-Online event, 17:30–18:30 Finnish time.
+const actual={sport:'winter',title:'[M] Ski Jumping: Individual HS 142',sub:'Mäkihyppy / Snow-Online'};
+const jan = s => Date.parse('2027-01-01T' + s + ':00+02:00');
+const start=new Date(jan('17:30')), oldEnd=new Date(jan('18:30'));
+const timing=calendarEnd(actual,start,oldEnd,false);
+assert.equal(+timing.z,jan('19:30'));
+assert.equal(timing.estimatedEnd,true);
+const race={...actual,...timing,a:start,ad:false};
+assert.equal(isRunning(race,jan('17:29')),false);
+assert.equal(isRunning(race,jan('17:30')),true);
+assert.equal(isRunning(race,jan('18:45')),true);
+assert.equal(state(race,jan('18:45')),'estimated');
+assert.equal(isRunning(race,jan('19:30')),false);
+assert.equal(isRunning({...race,result:{final:true}},jan('18:45')),false);
+assert.equal(isRunning({...race,status:'CANCELLED'},jan('18:45')),false);
+assert.equal(elapsedLabel(race,jan('18:45')),'Alusta 1 h 15 min');
+const quali=calendarEnd({...actual,title:'[M] Ski Jumping: Quali HS 142'},start,oldEnd,false);
+assert.equal(+quali.z,jan('19:00'));
+assert.equal(+calendarEnd(actual,start,new Date(jan('20:00')),false).z,jan('20:00'));
+assert.equal(+calendarEnd({...actual,src:'Oma tapahtuma',sub:''},start,oldEnd,false).z,+oldEnd);
+assert.equal(isRunning({...race,ad:true},jan('18:45')),false);
+assert.equal(state({...race,state:'in',source:{updated:new Date(jan('17:35')).toISOString()}},jan('18:45')),'estimated');
+
 console.log('Live filter regression tests passed');
