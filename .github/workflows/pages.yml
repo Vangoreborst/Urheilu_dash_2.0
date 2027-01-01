@@ -2,6 +2,20 @@ name: Urheilu 2.0
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'app.js'
+      - 'config.js'
+      - 'style.css'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - 'assets/**'
+      - 'scripts/**'
+      - 'data/**'
+      - 'lahteet.json'
+      - '.github/workflows/pages.yml'
   schedule:
     - cron: '17 */2 * * *'
 
